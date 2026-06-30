@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_project_margin_report_search" model="ir.ui.view">
+        <field name="name">project.margin.report.search</field>
+        <field name="model">project.margin.report</field>
+        <field name="arch" type="xml">
+            <search string="Marge Projet">
+                <field name="name"/>
+                <field name="analytic_account_id"/>
+                <field name="project_id"/>
+                <field name="company_id"/>
+                <field name="plan_id"/>
+                <filter name="positive_margin" string="Marge positive" domain="[('balance', '&gt;', 0)]"/>
+                <filter name="negative_margin" string="Marge négative" domain="[('balance', '&lt;', 0)]"/>
+                <filter name="has_credit" string="Avec crédit" domain="[('credit', '&gt;', 0)]"/>
+                <separator/>
+                <filter name="group_company" string="Société" context="{'group_by': 'company_id'}"/>
+                <filter name="group_plan" string="Plan" context="{'group_by': 'plan_id'}"/>
+                <filter name="group_project" string="Projet" context="{'group_by': 'project_id'}"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_project_margin_report_list" model="ir.ui.view">
+        <field name="name">project.margin.report.list</field>
+        <field name="model">project.margin.report</field>
+        <field name="arch" type="xml">
+            <list string="Marge Projet" create="0" edit="0" delete="0">
+                <field name="name"/>
+                <field name="credit" sum="Crédit"/>
+                <field name="debit" sum="Débit"/>
+                <field name="balance" sum="Solde"/>
+                <field name="margin_rate"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_project_margin_report_kanban" model="ir.ui.view">
+        <field name="name">project.margin.report.kanban</field>
+        <field name="model">project.margin.report</field>
+        <field name="arch" type="xml">
+            <kanban class="o_kanban_mobile" create="0" edit="0" delete="0">
+                <field name="name"/>
+                <field name="credit"/>
+                <field name="debit"/>
+                <field name="balance"/>
+                <field name="margin_rate"/>
+                <field name="currency_id"/>
+                <templates>
+                    <t t-name="card">
+                        <div>
+                            <strong class="fs-5 text-truncate d-block">
+                                <field name="name"/>
+                            </strong>
+                        </div>
+                        <div class="mt-3">
+                            <div class="d-flex justify-content-between gap-3 py-1 border-bottom">
+                                <span class="text-muted">Crédit</span>
+                                <strong class="text-end"><field name="credit"/></strong>
+                            </div>
+                            <div class="d-flex justify-content-between gap-3 py-1 border-bottom">
+                                <span class="text-muted">Débit</span>
+                                <strong class="text-end"><field name="debit"/></strong>
+                            </div>
+                            <div class="d-flex justify-content-between gap-3 py-1 border-bottom">
+                                <span class="text-muted">Solde</span>
+                                <strong class="text-end"><field name="balance"/></strong>
+                            </div>
+                            <div class="d-flex justify-content-between gap-3 py-1">
+                                <span class="text-muted">Marge</span>
+                                <strong t-attf-class="text-end #{record.margin_rate.raw_value &gt;= 0 ? 'text-success' : 'text-danger'}">
+                                    <field name="margin_rate"/> %
+                                </strong>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="view_project_margin_report_pivot" model="ir.ui.view">
+        <field name="name">project.margin.report.pivot</field>
+        <field name="model">project.margin.report</field>
+        <field name="arch" type="xml">
+            <pivot string="Marge Projet" disable_linking="1">
+                <field name="name" type="row"/>
+                <field name="credit" type="measure"/>
+                <field name="debit" type="measure"/>
+                <field name="balance" type="measure"/>
+                <field name="margin_rate" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="view_project_margin_report_graph" model="ir.ui.view">
+        <field name="name">project.margin.report.graph</field>
+        <field name="model">project.margin.report</field>
+        <field name="arch" type="xml">
+            <graph string="Marge Projet" type="bar">
+                <field name="name"/>
+                <field name="balance" type="measure"/>
+                <field name="credit" type="measure"/>
+                <field name="debit" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="action_project_margin_report" model="ir.actions.act_window">
+        <field name="name">Marge Projet</field>
+        <field name="res_model">project.margin.report</field>
+        <field name="view_mode">kanban,list,pivot,graph</field>
+        <field name="search_view_id" ref="view_project_margin_report_search"/>
+        <field name="context">{'search_default_has_credit': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Aucune donnée analytique disponible.
+            </p>
+            <p>
+                Les marges sont calculées depuis les comptes analytiques liés aux projets.
+            </p>
+        </field>
+    </record>
+
+    <menuitem
+        id="menu_project_margin_report"
+        name="Marge Projet"
+        parent="project.menu_project_report"
+        action="action_project_margin_report"
+        sequence="20"
+        groups="project.group_project_user"/>
+</odoo>
